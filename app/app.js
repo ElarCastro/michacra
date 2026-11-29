@@ -2,7 +2,7 @@
 /* ==========================================================================
    MI-CHACRA · Arranque, ingreso, menú y navegación
    ========================================================================== */
-window.VERSION = '1.8.0';
+window.VERSION = '1.8.1';
 
 function aplicarTema() {
   const t = DB.d.config.tema;
@@ -23,7 +23,7 @@ function iniciarSesion(u) {
   ponerModo('chacra');
   const vis = DB.chacrasVisibles();
   const pref = vis.find(c => c.id === DB.d.ultimaChacra) || vis[0];
-  if (!pref && !u.esTrabajador && u.tienda) {
+  if (!pref && !u.esTrabajador && (u.tienda || u.soloTienda)) {
     // Vendedor de la tienda sin chacras: entra directo al modo tienda
     DB.chacraId = null; DB.d.ultimoUsuario = u.id; DB.guardar();
     Object.assign(ING, { uid: null, pin: '', fallos: 0 });
@@ -81,6 +81,7 @@ ACC.soyTrabajador = () => {
 ACC.salir = () => { DB.guardarYa(); DB.usuario = null; ponerModo('chacra'); ING.uid = null; ING.pin = ''; cerrarTodas(); history.replaceState(null, '', '#/'); render(); };
 
 function renderIngreso() {
+  if (MODO_PANEL) return renderIngresoPanel();
   const us = DB.todos('usuarios').filter(u => u.activo !== false);
   const logo = '<div class="logo">' + ico('marca') + '</div><div class="marca-t">MI-CHACRA</div>';
   let h;
@@ -319,6 +320,7 @@ const NAV_T = [
   { r: 't_pedidos', i: 'boleta', t: 'Pedidos' },
   { r: 't_productos', i: 'canasta', t: 'Productos' },
   { r: 't_ofertas', i: 'dinero', t: 'Ofertas', admin: true },
+  { r: 'admin', i: 'escudo', t: 'Plataforma', plataforma: true },
   { r: 't_mas', i: 'mas_menu', t: 'Más' },
 ];
 function renderTienda() {
@@ -328,8 +330,8 @@ function renderTienda() {
   try { v = VISTAS[ruta](partes[1]); }
   catch (e) { console.error(e); v = { titulo: 'Error', html: vacio('alerta', 'Algo salió mal.', '<p class="small faint">' + esc(e.message) + '</p>') }; }
   const rol = rolTienda();
-  const navs = NAV_T.filter(x => !x.admin || rol === 'dueno');
-  const on = r => r === ruta || (ruta === 't_pedido' && r === 't_pedidos');
+  const navs = NAV_T.filter(x => (!x.admin || rol === 'dueno') && (!x.plataforma || (MODO_PANEL && DB.d.esAdmin)) && (rol || !x.r.startsWith('t_') || x.r === 't_mas' || x.r === 't_panel'));
+  const on = r => r === ruta || (ruta === 't_pedido' && r === 't_pedidos') || (ruta === 'admin_t' && r === 'admin');
   const lateral = '<nav class="lateral" aria-label="Navegación de la tienda"><div class="marca">' + ico('tienda') + 'MODO TIENDA</div>' + navs.map(x => '<a href="#/' + x.r + '" class="' + (on(x.r) ? 'on' : '') + '"' + (on(x.r) ? ' aria-current="page"' : '') + '>' + ico(x.i) + x.t + '</a>').join('') + '</nav>';
   const top = '<header class="top">' + (v.atras ? '<button class="icon-btn" data-act="volver" aria-label="Atrás">' + ico('atras') + '</button>' : '') +
     '<div class="titulo">' + (v.atras ? '' : '<button class="chacra-sel" data-act="menuUsuario">' + ico('tienda', 's') + '<span>Modo tienda</span>' + ico('abajo', 's') + '</button>') +
@@ -399,6 +401,7 @@ window.atras = () => {
 DB.cargar();
 aplicarTema();
 (() => {
+  if (MODO_PANEL) { document.title = 'MI-CHACRA · Panel de tiendas'; render(); if (CUENTA.activa()) panelEntrar(); return; }
   const us = DB.todos('usuarios').filter(u => u.activo !== false);
   if (us.length === 1 && !DB.d.config.pedirPin) { iniciarSesion(us[0]); return; }
   if (us.length && DB.d.ultimoUsuario && us.find(u => u.id === DB.d.ultimoUsuario)) ING.uid = DB.d.ultimoUsuario;

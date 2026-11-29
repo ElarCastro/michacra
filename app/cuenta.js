@@ -199,6 +199,7 @@ async function trasEntrar() {
   // Si tocó "Tengo una invitación" antes de entrar, ahora pedimos el código.
   let pendienteInv = false; try { pendienteInv = localStorage.getItem(CLAVE_INV) === '1'; localStorage.removeItem(CLAVE_INV); } catch (e) { }
   if (pendienteInv) return pedirInvitacion();
+  if (MODO_PANEL) return panelEntrar();
   let espacios;
   try { espacios = await CUENTA.rpc('mc2_mis_espacios') || []; } catch (e) { return toast(e.message, 'error'); }
   await actualizarMisTiendas();
@@ -253,6 +254,7 @@ function pedirInvitacion() {
         if (DB.usuario && !DB.usuario.esTrabajador) ACC.modoTienda(); else if (!DB.todos('usuarios').length) entrarComoTienda(); else render();
         return false;
       }
+      if (MODO_PANEL) { toast('¡Listo! Te uniste a ' + e.nombre + '. Ábrelo en la app de tu celular.'); render(); return false; }
       await unirmeComoInvitado(e);
       return false;
     },

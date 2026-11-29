@@ -951,6 +951,7 @@ VISTAS.t_mas = () => {
     (DB.chacraId ? fila('modoChacra', 'hoja', 'Cambiar a modo chacra', 'Volver a tus trabajadores, cosecha y pagos') : '') +
     (t && t.visible ? fila('', 'canasta', 'Ver mi tienda como cliente', 'Así la ven los agricultores', 'tiendav/' + t.id) : '') +
     (DB.d.esAdmin ? fila('', 'escudo', 'Administrar plataforma', 'Tiendas, pagos, denuncias y uso', 'admin') : '') +
+    (MODO_PANEL ? fila('salir', 'cambiar', 'Volver al inicio del panel', 'Elegir otra tienda o cerrar sesión') : fila('copiarPanel', 'compartir', 'Panel en la computadora', esc(URL_PANEL.replace('https://', '')))) +
     fila('abrirTerminosV', 'boleta', 'Términos para vendedores', '') + '</div>';
   h += '<p class="center tiny faint" style="margin-top:20px">MI-CHACRA ' + esc(window.VERSION || '') + ' · Modo tienda</p>';
   return { titulo: 'Más', html: h };

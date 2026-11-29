@@ -5,6 +5,9 @@
    ========================================================================== */
 
 const NATIVO = typeof window.Android !== 'undefined';
+/** Panel web para tiendas y administrador (app/?panel): usa sus propios datos, aparte de los de la chacra. */
+const MODO_PANEL = !NATIVO && (() => { try { if (/[?&]panel\b/.test(location.search)) sessionStorage.setItem('michacra_panel', '1'); return sessionStorage.getItem('michacra_panel') === '1'; } catch (e) { return false; } })();
+const CLAVE_DATOS = MODO_PANEL ? 'michacra_panel' : 'michacra';
 const z2 = n => String(n).padStart(2, '0');
 const fechaISO = d => d.getFullYear() + '-' + z2(d.getMonth() + 1) + '-' + z2(d.getDate());
 const HOY = () => fechaISO(new Date());
@@ -106,7 +109,7 @@ const DB = {
   cargar() {
     let txt = '';
     let errorLectura = false;
-    try { txt = NATIVO ? Android.cargar() : (localStorage.getItem('michacra') || ''); } catch (e) { txt = ''; errorLectura = true; }
+    try { txt = NATIVO ? Android.cargar() : (localStorage.getItem(CLAVE_DATOS) || ''); } catch (e) { txt = ''; errorLectura = true; }
     let d = null;
     if (txt) { try { d = JSON.parse(txt); } catch (e) { d = null; } }
     const estructuraValida = d && typeof d === 'object' && !Array.isArray(d) && d.app === 'MI-CHACRA' &&
@@ -134,7 +137,7 @@ const DB = {
     }
     const txt = JSON.stringify(this.d);
     let ok = false;
-    try { ok = NATIVO ? Android.guardar(txt) : (localStorage.setItem('michacra', txt), true); } catch (e) { ok = false; }
+    try { ok = NATIVO ? Android.guardar(txt) : (localStorage.setItem(CLAVE_DATOS, txt), true); } catch (e) { ok = false; }
     if (!ok && window.toast) toast('No se pudo guardar. Revisa el espacio del celular.', 'error');
     return ok;
   },
